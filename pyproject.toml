@@ -1,0 +1,22 @@
+[project]
+name = "chem-log"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Deiwyy", email = "kaprolekdawidek@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "email-validator>=2.4.0",
+    "flask>=3.1.3",
+    "flask-wtf>=1.3.0",
+    "peewee>=4.5.3",
+]
+
+[project.scripts]
+chem-log = "chem_log:main"
+
+[build-system]
+requires = ["uv_build>=0.12.3,<0.13.0"]
+build-backend = "uv_build"

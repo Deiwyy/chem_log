@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Adres | Chemiapro{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="h3 mb-1">
+        <i class="fa-solid fa-map-pin me-2"></i>Adres
+    </h1>
+
+    <p class="text-body-secondary mb-0">
+        {{ "Edytuj dane miejsca pracy." if address else "Dodaj nowe miejsce pracy." }}
+    </p>
+</div>
+
+<form method="POST">
+    {{ form.hidden_tag() }}
+
+    <div class="panel">
+        <h2 class="h5 mb-3">
+            <i class="fa-solid fa-location-dot me-2"></i>Dane adresu
+        </h2>
+
+        {% for field in form %}
+            {% if field.name not in ["submit", "csrf_token", "paid_per_project", "project_wage"] %}
+                <div class="mb-3">
+                    {{ field.label(class="form-label") }}
+
+                    {{ field(class="is-invalid form-select" if field.type == "SelectField" and field.errors else "form-select" if field.type == "SelectField" else "is-invalid form-control" if field.errors else "form-control") }}
+
+                    {% for error in field.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        <div class="mb-3 form-check">
+            {{ form.paid_per_project() }}
+            {{ form.paid_per_project.label(class="form-check-label") }}
+
+            {% for error in form.paid_per_project.errors %}
+                <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+        </div>
+
+        <div class="mb-3" id="project-wage-container">
+            {{ form.project_wage.label(class="form-label") }}
+            {{ form.project_wage(class="is-invalid form-control" if form.project_wage.errors else "form-control") }}
+
+            {% for error in form.project_wage.errors %}
+                <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+        </div>
+
+        {{ form.submit() }}
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function toggleProjectWage() {
+        $("#project-wage-container").toggleClass(
+            "d-none",
+            !$("#paid_per_project").is(":checked")
+        );
+    }
+
+    $("#paid_per_project").on("change", toggleProjectWage);
+
+    toggleProjectWage();
+</script>
+{% endblock %}

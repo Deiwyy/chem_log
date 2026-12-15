@@ -1,0 +1,215 @@
+
+{% extends "base.html" %}
+
+{% block title %}Rozliczenie tygodnia | Chemiapro{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+
+    <!-- Header -->
+    <div class="d-flex flex-row justify-content-between align-items-center mb-4">
+
+        <div>
+            <h1 class="h3 mb-1">
+                <i class="fa-solid fa-clock me-2"></i>Rozliczenie tygodnia
+            </h1>
+
+            <p class="text-body-secondary mb-0">
+                Zestawienie godzin i kwot do zafakturowania.
+            </p>
+        </div>
+
+    </div>
+
+    <!-- Week navigation -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <a
+            href="{{ url_for('hours.index', week=previous_week.isoformat()) }}"
+            class="btn btn-outline-secondary"
+            aria-label="Poprzedni tydzień"
+        >
+            <i class="fa-solid fa-chevron-left"></i>
+        </a>
+
+        <div class="text-center">
+            <h2 class="h5 fw-semibold mb-0">
+                Tydzień {{ week_start.isocalendar().week }}
+            </h2>
+
+            <small class="text-body-secondary">
+                {{ week_start.strftime('%d.%m.%Y') }}
+                –
+                {{ week_end.strftime('%d.%m.%Y') }}
+            </small>
+        </div>
+
+        <a
+            href="{{ url_for('hours.index', week=next_week.isoformat()) }}"
+            class="btn btn-outline-secondary"
+            aria-label="Następny tydzień"
+        >
+            <i class="fa-solid fa-chevron-right"></i>
+        </a>
+
+    </div>
+
+</div>
+
+
+<!-- Weekly totals -->
+<div class="panel mb-4">
+
+    <div class="row g-3">
+
+        <div class="col-4">
+            <div class="small text-body-secondary">
+                Wpisy
+            </div>
+
+            <div class="fs-4 fw-semibold">
+                {{ total_entries }}
+            </div>
+        </div>
+
+        <div class="col-4">
+            <div class="small text-body-secondary">
+                Łączny czas
+            </div>
+
+            <div class="fs-4 fw-semibold">
+                {{ total_minutes // 60 }} godz.
+                {% if total_minutes % 60 %}
+                    {{ total_minutes % 60 }} min
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-4">
+            <div class="small text-body-secondary">
+                Łączna kwota
+            </div>
+
+            <div class="fs-4 fw-semibold text-success">
+                {{ "%.2f"|format(total_amount) }} €
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Client breakdown -->
+<div class="mb-3">
+    <h4>Rozliczenie według klientów</h4>
+</div>
+
+<div class="d-flex flex-column gap-3">
+
+    {% for item in clients %}
+
+        <div class="panel">
+
+            <!-- Client heading -->
+            <div class="d-flex justify-content-between align-items-start mb-3">
+
+                <div>
+                    <h5 class="fw-semibold mb-1">
+                        {{ item.client.name }}
+                    </h5>
+
+                    <span class="small text-body-secondary">
+                        {{ item.entry_count }} wpisów
+                        ·
+                        {{ item.total_minutes // 60 }} godz.
+                        {% if item.total_minutes % 60 %}
+                            {{ item.total_minutes % 60 }} min
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="text-end">
+                    <div class="small text-body-secondary">
+                        Do zafakturowania
+                    </div>
+
+                    <div class="fs-5 fw-semibold">
+                        {{ "%.2f"|format(item.total_amount) }} €
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Individual entries -->
+            <div class="table-responsive">
+
+                <table class="table table-sm align-middle mb-0">
+
+                    <thead>
+                        <tr class="text-body-secondary small">
+                            <th>Data</th>
+                            <th>Miejsce pracy</th>
+                            <th>Czas</th>
+                            <th class="text-end">Kwota</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for entry in item.entries %}
+
+                            <tr>
+                                <td class="text-nowrap">
+                                    {{ entry.work_date.strftime('%d.%m.%Y') }}
+                                </td>
+
+                                <td>
+                                    {{ entry.address.name }}
+                                    <div class="small text-body-secondary">
+                                        {{ entry.address.address }},
+                                        {{ entry.address.city }}
+                                    </div>
+                                </td>
+
+                                <td class="text-nowrap">
+                                    {{ entry.duration_minutes // 60 }} godz.
+                                    {% if entry.duration_minutes % 60 %}
+                                        {{ entry.duration_minutes % 60 }} min
+                                    {% endif %}
+                                </td>
+
+                                <td class="text-end text-nowrap">
+                                    {{ "%.2f"|format(entry.pay_total) }} €
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    {% else %}
+
+        <div class="panel text-center py-5">
+
+            <i class="fa-solid fa-calendar-xmark fa-2x text-body-secondary mb-3"></i>
+
+            <h5>Brak wpisów w tym tygodniu</h5>
+
+            <p class="text-body-secondary mb-0">
+                Nie zapisano jeszcze żadnych godzin pracy.
+            </p>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Adresy | Chemiapro{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="h3 mb-1">
+        <i class="fa-solid fa-map-pin me-2"></i>Adresy
+    </h1>
+    <p class="text-body-secondary mb-0">
+        Lista miejsc pracy i przypisanych do nich klientów.
+    </p>
+
+    <div class="d-flex flex-row pt-3 gap-3">
+        <input type="text" class="form-control" id="address-search" placeholder="Szukaj adresu...">
+
+        <select class="form-select" id="client-filter" style="max-width: 220px;">
+            <option value="">Wszyscy klienci</option>
+
+            {% set seen_clients = namespace(ids=[]) %}
+
+            {% for address in addresses %}
+            {% if address.client.id not in seen_clients.ids %}
+            {% set _ = seen_clients.ids.append(address.client.id) %}
+            <option value="{{ address.client.id }}">
+                {{ address.client.name }}
+            </option>
+            {% endif %}
+            {% endfor %}
+        </select>
+
+        <a href="{{ url_for('addresses.edit') }}"
+            class="btn btn-primary d-flex flex-row align-items-center justify-content-between"
+            style="min-width: 100px;">
+            <i class="fa fa-plus fa-fw"></i> Dodaj
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12 d-flex flex-row justify-content-between">
+        <h4>Wszystkie adresy</h4>
+        <p class="small opacity-50">{{ addresses.count() }} adresów</p>
+    </div>
+
+    <div class="col-12 pt-3">
+        <div class="panel w-100 h-100 gap-4 d-flex flex-column">
+
+            {% for address in addresses %}
+            <div class="w-100" data-client-id="{{ address.client.id }}"
+                data-address-search="{{ (address.name ~ ' ' ~ address.address ~ ' ' ~ address.postcode ~ ' ' ~ address.city ~ ' ' ~ address.client.name) | lower }}">
+                <div class="d-flex flex-row justify-content-between align-items-center">
+                    <a class="text-decoration-none text-dark flex-grow-1"
+                        href="{{ url_for('addresses.edit', address_id=address.id) }}">
+                        <span class="fw-bold fs-5 d-block">
+                            {{ address.name }}
+                        </span>
+
+                        <span class="small opacity-75 d-block">
+                            {{ address.address }}, {{ address.postcode }} {{ address.city }}
+                        </span>
+
+                        <span class="small opacity-50 d-block">
+                            {{ address.client.name }}
+                        </span>
+                    </a>
+
+                    <div class="d-flex flex-row align-items-center gap-2">
+                        <a href="{{ url_for('addresses.edit', address_id=address.id) }}"
+                            class="btn btn-outline-secondary" title="Edytuj">
+                            <i class="fa-solid fa-pen"></i>
+                        </a>
+
+                        <form method="POST" action="{{ url_for('addresses.delete', address_id=address.id) }}"
+                            onsubmit="return confirm('Czy na pewno chcesz usunąć ten adres?');">
+                            {{ delete_form.hidden_tag() }}
+
+                            <button type="submit" class="btn btn-outline-danger" title="Usuń">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <p class="text-body-secondary mb-0">
+                Brak zapisanych adresów.
+            </p>
+            {% endfor %}
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function filterAddresses() {
+        const query = $("#address-search").val().toLowerCase().trim();
+        const clientId = $("#client-filter").val();
+
+        $("[data-address-search]").each(function () {
+            const element = $(this);
+
+            const matchesSearch = element.attr("data-address-search").includes(query);
+            const matchesClient = !clientId || element.attr("data-client-id") === clientId;
+
+            element.toggleClass("d-none", !(matchesSearch && matchesClient));
+        });
+    }
+
+    $("#address-search, #client-filter").on("input change", filterAddresses);
+</script>
+{% endblock %}

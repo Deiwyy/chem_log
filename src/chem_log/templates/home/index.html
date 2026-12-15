@@ -1,0 +1,471 @@
+{% extends "base.html" %}
+
+{% block title %}Kalendarz | Chemiapro{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <!-- Week navigation -->
+    <div class="position-relative d-flex align-items-center justify-content-center mb-4">
+
+        <a
+            href="{{ url_for('home.index', week=previous_week.isoformat()) }}"
+            class="btn btn-outline-secondary position-absolute start-0"
+            aria-label="Poprzedni tydzień"
+        >
+            <i class="fa-solid fa-chevron-left"></i>
+        </a>
+
+        <div class="text-center">
+            <h2 class="h4 fw-semibold mb-0">
+                Tydzień {{ week_start.isocalendar().week }}
+            </h2>
+
+            <small class="text-body-secondary opacity-50">
+                {{ week_start.strftime('%d.%m.%Y') }}
+                –
+                {{ days[-1].strftime('%d.%m.%Y') }}
+            </small>
+        </div>
+
+        <a
+            href="{{ url_for('home.index', week=next_week.isoformat()) }}"
+            class="btn btn-outline-secondary position-absolute end-0"
+            aria-label="Następny tydzień"
+        >
+            <i class="fa-solid fa-chevron-right"></i>
+        </a>
+
+    </div>
+
+    <!-- Calendar -->
+    <div class="calendar-scroll">
+        <div class="calendar-grid">
+
+            {% for day in days %}
+                <div class="calendar-day">
+
+                    <div class="calendar-day-header
+                        {% if day == today %}calendar-today{% endif %}">
+
+                        <div class="text-body-secondary small">
+                            {{ weekday_names[loop.index0] }}
+                        </div>
+
+                        <div class="fs-4 fw-semibold">
+                            {{ day.strftime('%d.%m') }}
+                        </div>
+
+                    </div>
+
+                    <div class="calendar-day-content d-flex flex-column">
+
+                        <!-- Hour entries -->
+                        <div class="d-flex flex-column gap-2">
+
+                            {% for entry in entries_by_date[day] %}
+                                <button
+                                    type="button"
+                                    class="calendar-entry text-start p-2 rounded border w-100"
+                                    data-entry-id="{{ entry.id }}"
+                                    data-date="{{ entry.work_date.isoformat() }}"
+                                    data-address-id="{{ entry.address_id }}"
+                                    data-duration="{{ entry.duration_minutes }}"
+                                    data-notes="{{ entry.notes }}"
+                                    onclick="openEntryModalFromButton(this)"
+                                >
+
+                                    <div class="fw-semibold">
+                                        {{ entry.address.name }}
+                                    </div>
+
+                                    <div class="small text-body-secondary">
+                                        {{ entry.address.client.name }}
+                                    </div>
+
+                                    <div class="d-flex justify-content-between align-items-center mt-2">
+                                        <span class="small">
+                                            <i class="fa-regular fa-clock me-1"></i>
+
+                                            {% set hours = entry.duration_minutes // 60 %}
+                                            {% set minutes = entry.duration_minutes % 60 %}
+
+                                            {% if hours > 0 %}
+                                                {{ hours }} godz.
+                                            {% endif %}
+
+                                            {% if minutes > 0 %}
+                                                {{ minutes }} min
+                                            {% endif %}
+                                        </span>
+
+                                        <span class="small fw-semibold">
+                                            {{ "%.2f"|format(entry.pay_total) }} €
+                                        </span>
+                                    </div>
+
+                                    {% if entry.notes %}
+                                        <div class="small text-body-secondary mt-2">
+                                            {{ entry.notes }}
+                                        </div>
+                                    {% endif %}
+
+                                </button>
+                            {% endfor %}
+
+                        </div>
+
+                        <!-- Add button -->
+                        <div class="mt-auto pt-3">
+                            <button
+                                type="button"
+                                class="btn btn-outline-primary btn-sm w-100"
+                                data-date="{{ day.isoformat() }}"
+                                onclick="openEntryModal(this.dataset.date)"
+                            >
+                                <i class="fa-solid fa-plus me-1"></i>
+                                Dodaj
+                            </button>
+                        </div>
+
+                    </div>
+
+                </div>
+            {% endfor %}
+
+        </div>
+    </div>
+
+</div>
+
+
+<!-- Hour entry modal -->
+<div
+    class="modal fade"
+    id="entryModal"
+    tabindex="-1"
+    aria-labelledby="entryModalLabel"
+    aria-hidden="true"
+>
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="entryModalLabel">
+                        Godziny pracy
+                    </h5>
+
+                    <small class="text-body-secondary" id="modalDate"></small>
+                </div>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Zamknij"
+                ></button>
+            </div>
+
+            <div class="modal-body">
+
+                <div id="hoursErrors" class="alert alert-danger d-none"></div>
+
+                <form id="hoursForm">
+                    {{ form.hidden_tag() }}
+
+                    <input type="hidden" name="entry_id" id="entry_id">
+
+                    <input
+                        type="hidden"
+                        name="work_date"
+                        id="work_date"
+                    >
+
+                    <div class="mb-3">
+                        {{ form.address_id.label(class="form-label") }}
+                        {{ form.address_id(class="form-select") }}
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            {{ form.hours.label(class="form-label") }}
+                            {{ form.hours(class="form-control", min="0") }}
+                        </div>
+
+                        <div class="col-6">
+                            {{ form.minutes.label(class="form-label") }}
+                            {{ form.minutes(class="form-control", min="0", max="59") }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.notes.label(class="form-label") }}
+                        {{ form.notes(class="form-control", rows="3") }}
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary w-100"
+                        id="saveHoursButton"
+                    >
+                        <i class="fa-solid fa-check me-1"></i>
+                        Zapisz
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn btn-outline-danger w-100 mt-2 d-none"
+                        id="deleteHoursButton"
+                        onclick="deleteHoursEntry()"
+                    >
+                        <i class="fa-solid fa-trash me-1"></i>
+                        Usuń wpis
+                    </button>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+
+{% block styles %}
+<style>
+    .calendar-scroll {
+        overflow-x: auto;
+    }
+
+    .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(140px, 1fr));
+        min-width: 980px;
+        gap: 1px;
+        background: var(--bs-border-color);
+        border: 1px solid var(--bs-border-color);
+        border-radius: var(--bs-border-radius-lg);
+        overflow: hidden;
+    }
+
+    .calendar-day {
+        background: var(--bs-body-bg);
+        min-height: 400px;
+    }
+
+    .calendar-day-header {
+        padding: 1rem;
+        border-bottom: 1px solid var(--bs-border-color);
+    }
+
+    .calendar-today {
+        background: var(--bs-primary-bg-subtle);
+    }
+
+    .calendar-day-content {
+        padding: 0.75rem;
+        min-height: 330px;
+    }
+
+    .calendar-entry {
+        display: block;
+        background: var(--bs-tertiary-bg);
+        color: var(--bs-body-color);
+        font: inherit;
+        cursor: pointer;
+        overflow-wrap: anywhere;
+        transition: background-color 0.15s ease;
+    }
+
+    .calendar-entry:hover {
+        background: var(--bs-secondary-bg);
+    }
+</style>
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+    function openEntryModal(date, entry = null) {
+        const form = document.getElementById("hoursForm");
+
+        form.reset();
+
+        $("#entry_id").val(entry ? entry.id : "");
+        $("#work_date").val(date);
+
+        $("#hoursErrors").addClass("d-none").empty();
+
+        $("#entryModalLabel").text(
+            entry ? "Edytuj godziny pracy" : "Godziny pracy"
+        );
+
+        $("#deleteHoursButton").toggleClass("d-none", !entry);
+
+        if (entry) {
+            $("#hoursForm [name=address_id]").val(entry.address_id);
+
+            $("#hoursForm [name=hours]").val(
+                Math.floor(entry.duration_minutes / 60)
+            );
+
+            $("#hoursForm [name=minutes]").val(
+                entry.duration_minutes % 60
+            );
+
+            $("#hoursForm [name=notes]").val(entry.notes);
+        }
+
+        const formattedDate = new Date(date + "T12:00:00")
+            .toLocaleDateString("pl-PL", {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                year: "numeric"
+            });
+
+        $("#modalDate").text(formattedDate);
+
+        bootstrap.Modal
+            .getOrCreateInstance(document.getElementById("entryModal"))
+            .show();
+    }
+
+
+    function openEntryModalFromButton(button) {
+        const entry = {
+            id: button.dataset.entryId,
+            address_id: button.dataset.addressId,
+            duration_minutes: Number(button.dataset.duration),
+            notes: button.dataset.notes
+        };
+
+        openEntryModal(button.dataset.date, entry);
+    }
+
+
+    $("#hoursForm").on("submit", function (event) {
+        event.preventDefault();
+
+        const button = $("#saveHoursButton");
+        const errors = $("#hoursErrors");
+
+        errors.addClass("d-none").empty();
+
+        button.prop("disabled", true);
+        button.html(
+            '<span class="spinner-border spinner-border-sm me-2"></span>Zapisuję...'
+        );
+
+        $.ajax({
+            url: "{{ url_for('home.save_hours') }}",
+            method: "POST",
+            data: $(this).serialize(),
+
+            success: function (response) {
+                if (response.success) {
+                    bootstrap.Modal
+                        .getOrCreateInstance(document.getElementById("entryModal"))
+                        .hide();
+
+                    location.reload();
+                }
+            },
+
+            error: function (xhr) {
+                const response = xhr.responseJSON;
+
+                if (response && response.errors) {
+                    errors.empty();
+
+                    Object.values(response.errors).forEach(function (fieldErrors) {
+                        fieldErrors.forEach(function (message) {
+                            $("<div>").text(message).appendTo(errors);
+                        });
+                    });
+                } else {
+                    errors.text("Wystąpił błąd podczas zapisywania.");
+                }
+
+                errors.removeClass("d-none");
+            },
+
+            complete: function () {
+                button.prop("disabled", false);
+                button.html(
+                    '<i class="fa-solid fa-check me-1"></i>Zapisz'
+                );
+            }
+        });
+    });
+
+
+    function deleteHoursEntry() {
+        const entryId = $("#entry_id").val();
+
+        if (!entryId) {
+            return;
+        }
+
+        if (!confirm("Czy na pewno chcesz usunąć ten wpis?")) {
+            return;
+        }
+
+        const button = $("#deleteHoursButton");
+        const errors = $("#hoursErrors");
+
+        errors.addClass("d-none").empty();
+
+        button.prop("disabled", true);
+        button.html(
+            '<span class="spinner-border spinner-border-sm me-2"></span>Usuwam...'
+        );
+
+        $.ajax({
+            url: "{{ url_for('home.delete_hours') }}",
+            method: "POST",
+            data: {
+                entry_id: entryId,
+                csrf_token: $("#csrf_token").val()
+            },
+
+            success: function (response) {
+                if (response.success) {
+                    bootstrap.Modal
+                        .getOrCreateInstance(document.getElementById("entryModal"))
+                        .hide();
+
+                    location.reload();
+                }
+            },
+
+            error: function (xhr) {
+                const response = xhr.responseJSON;
+
+                if (response && response.errors) {
+                    errors.empty();
+
+                    Object.values(response.errors).forEach(function (fieldErrors) {
+                        fieldErrors.forEach(function (message) {
+                            $("<div>").text(message).appendTo(errors);
+                        });
+                    });
+                } else {
+                    errors.text("Wystąpił błąd podczas usuwania wpisu.");
+                }
+
+                errors.removeClass("d-none");
+            },
+
+            complete: function () {
+                button.prop("disabled", false);
+                button.html(
+                    '<i class="fa-solid fa-trash me-1"></i>Usuń wpis'
+                );
+            }
+        });
+    }
+</script>
+{% endblock %}

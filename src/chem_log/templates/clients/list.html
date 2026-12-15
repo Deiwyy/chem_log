@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Klienci | Chemiapro{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="h3 mb-1">
+        <i class="fa-solid fa-users me-2"></i>Klienci
+    </h1>
+    <p class="text-body-secondary mb-0">
+        Lista klientów i ich danych kontaktowych.
+    </p>
+    <div class="d-flex flex-row pt-3 gap-3">
+        <input type="text" class="form-control" id="client-search" placeholder="Szukaj klienta...">
+        <a href="{{ url_for('clients.edit') }}" class="btn btn-primary d-flex flex-row align-items-center justify-content-between" style="min-width: 100px;">
+            <i class="fa fa-plus fa-fw"></i> Dodaj
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12 d-flex flex-row justify-content-between">
+        <h4>Wszyscy klienci</h4>
+        <p class="small opacity-50">{{ clients.count() }} klientów</p>
+    </div>
+
+    <div class="col-12 pt-3">
+        <div class="panel w-100 h-100 gap-4 d-flex flex-column">
+            {% for client in clients %}
+                <div class="w-100" data-client-name="{{ client.name | lower }}">
+                    <div class="d-flex flex-row justify-content-between align-items-center">
+                        <a class="text-decoration-none text-dark flex-grow-1"
+                           href="{{ url_for('clients.edit', client_id=client.id) }}">
+                            <span class="fw-bold fs-5 d-block">{{ client.name }}</span>
+                            <span class="small opacity-50">{{ client.email }}</span>
+                        </a>
+
+                        <div class="d-flex flex-row align-items-center gap-2">
+                            <a href="{{ url_for('clients.edit', client_id=client.id) }}"
+                               class="btn btn-outline-secondary" title="Edytuj">
+                                <i class="fa-solid fa-pen"></i>
+                            </a>
+
+                            <form method="POST"
+                                  action="{{ url_for('clients.delete', client_id=client.id) }}"
+                                  onsubmit="return confirm('Czy na pewno chcesz usunąć tego klienta?');">
+                                {{ delete_form.hidden_tag() }}
+                                <button type="submit" class="btn btn-outline-danger" title="Usuń">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <p class="text-body-secondary mb-0">Brak zapisanych klientów.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    $("#client-search").on("input", function () {
+        const query = $(this).val().toLowerCase().trim();
+
+        $("[data-client-name]").each(function () {
+            const name = $(this).data("client-name").toLowerCase();
+            $(this).toggleClass("d-none", !name.includes(query));
+        });
+    });
+</script>
+{% endblock %}
