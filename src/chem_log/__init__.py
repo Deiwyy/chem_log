@@ -1,5 +1,4 @@
 import json
-from pathlib import Path
 import os
 from flask import Flask, g
 
@@ -30,9 +29,9 @@ def create_app():
     db.connect()
 
     # if first run, create dbinfo
-    if not models.DBInfoModel.table_exists():
-        db.create_tables([models.DBInfoModel])
-        models.DBInfoModel.create(
+    if not models.DBInfo.table_exists():
+        db.create_tables([models.DBInfo])
+        models.DBInfo.create(
             app_version=app.config["APP_VER"]
         )
 

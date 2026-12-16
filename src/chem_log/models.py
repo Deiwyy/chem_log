@@ -22,7 +22,7 @@ class StandardModel(TimestampedModel, RemovableModel):
     pass
 
 
-class DBInfoModel(BaseModel):
+class DBInfo(BaseModel):
     created = DateTimeField(default=datetime.datetime.now)
     backed_up = DateTimeField(default=None, null=True)
     app_version = CharField(32, default="0.0.0")
