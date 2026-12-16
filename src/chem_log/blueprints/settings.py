@@ -37,7 +37,9 @@ def index():
             if setting:
                 getattr(form, key).data = setting.value
 
-    return render_template("settings/settings.html", form=form)
+    db_info = DBInfo.get_or_none()
+
+    return render_template("settings/settings.html", form=form, db_info=db_info)
 
 
 @bp.route("/backup_db", methods=["POST"])
