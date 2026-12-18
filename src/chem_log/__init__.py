@@ -57,12 +57,13 @@ def create_app():
             db.close()
 
 
-    from chem_log.blueprints import settings, clients, addresses, home, hours
+    from chem_log.blueprints import settings, clients, addresses, home, hours, trips
 
     app.register_blueprint(home.bp)
     app.register_blueprint(settings.bp, url_prefix="/settings")
     app.register_blueprint(clients.bp, url_prefix="/clients")
     app.register_blueprint(hours.bp, url_prefix="/hours")
     app.register_blueprint(addresses.bp, url_prefix="/addresses")
+    app.register_blueprint(trips.bp, url_prefix="/trips")
 
     return app

@@ -16,7 +16,7 @@ def index():
     form = SettingsForm()
 
     if form.validate_on_submit():
-        for key in ["home_address", "home_postcode", "home_city"]:
+        for key in ["home_address", "home_postcode", "home_city", "google_maps_api_key"]:
             value = getattr(form, key).data or ""
 
             Setting.insert(
@@ -31,7 +31,7 @@ def index():
         return redirect(url_for("settings.index"))
 
     if not form.is_submitted():
-        for key in ["home_address", "home_postcode", "home_city"]:
+        for key in ["home_address", "home_postcode", "home_city", "google_maps_api_key"]:
             setting = Setting.get_or_none(Setting.key == key)
 
             if setting:

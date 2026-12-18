@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, SubmitField, IntegerField, TextAreaField, SelectField, BooleanField, DecimalField, HiddenField, DateField
+from wtforms import StringField, SubmitField, IntegerField, TextAreaField, SelectField, BooleanField, DecimalField, HiddenField, DateField, PasswordField
 from wtforms.validators import (
     Optional, Length, Email, DataRequired, NumberRange, ValidationError
 )
@@ -39,6 +39,15 @@ class SettingsForm(FlaskForm):
         render_kw={
             "class": "form-control",
             "placeholder": "Np. Delft"
+        }
+    )
+
+    google_maps_api_key = StringField(
+        "Klucz", 
+        validators=[Optional()],
+        render_kw={
+            "class": "form-control",
+            "placeholder": "klucz."
         }
     )
 

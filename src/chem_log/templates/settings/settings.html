@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}Ustawienia | Chemiapro{% endblock %}
@@ -17,38 +16,61 @@
     {{ form.hidden_tag() }}
 
     <div class="panel">
-        <h2 class="h5 mb-3">
-            <i class="fa-solid fa-house fa-fw me-2"></i>Adres domowy
-        </h2>
-
-        <div class="mb-3">
-            {{ form.home_address.label(class="form-label") }}
-            {{ form.home_address() }}
-            {% for error in form.home_address.errors %}
-                <div class="text-danger small">{{ error }}</div>
-            {% endfor %}
-        </div>
-
         <div class="row">
-            <div class="col-md-4 mb-3">
-                {{ form.home_postcode.label(class="form-label") }}
-                {{ form.home_postcode() }}
-                {% for error in form.home_postcode.errors %}
-                    <div class="text-danger small">{{ error }}</div>
-                {% endfor %}
-            </div>
+            <div class="col-12 col-md-6">
+                <div class="panel">
+                    <h2 class="h5 mb-3">
+                        <i class="fa-solid fa-house fa-fw me-2"></i>Adres domowy
+                    </h2>
 
-            <div class="col-md-8 mb-3">
-                {{ form.home_city.label(class="form-label") }}
-                {{ form.home_city() }}
-                {% for error in form.home_city.errors %}
-                    <div class="text-danger small">{{ error }}</div>
-                {% endfor %}
+                    <div class="mb-3">
+                        {{ form.home_address.label(class="form-label") }}
+                        {{ form.home_address() }}
+                        {% for error in form.home_address.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            {{ form.home_postcode.label(class="form-label") }}
+                            {{ form.home_postcode() }}
+                            {% for error in form.home_postcode.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-md-8 mb-3">
+                            {{ form.home_city.label(class="form-label") }}
+                            {{ form.home_city() }}
+                            {% for error in form.home_city.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="panel">
+                    <h2 class="h5 mb-3">
+                        <i class="fa-solid fa-cloud fa-fw me-2"></i>Klucze API
+
+                        <div class="col-md-8 mb-3">
+                            {{ form.google_maps_api_key.label(class="form-label") }}
+                            {{ form.google_maps_api_key() }}
+                            {% for error in form.google_maps_api_key.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </h2>
+
+                </div>
             </div>
         </div>
 
         {{ form.submit() }}
     </div>
+
 </form>
 
 <form action="{{ url_for('settings.backup_db') }}" method="post">
@@ -60,14 +82,16 @@
             <div class="col-12 col-md-6">
                 <div class="panel">
                     <h6 class="fw-bold"><i class="fa fa-box-archive fa-fw me-1 mb-2"></i> Kopia zapasowa</h6>
-                    <p class="mb-3">Ostatnia kopia zapasowa: {% if db_info and db_info.backed_up %}{{db_info.backed_up}}{% else %}Brak{% endif %}</p>
+                    <p class="mb-3">Ostatnia kopia zapasowa: {% if db_info and db_info.backed_up
+                        %}{{db_info.backed_up}}{% else %}Brak{% endif %}</p>
                     <button type="submit" class="btn btn-primary">Utworz nowa kopie</button>
                 </div>
             </div>
             <div class="col-12 col-md-6">
                 <div class="panel">
                     <h6 class="fw-bold"><i class="fa fa-box-archive fa-fw me-1 mb-2"></i> Informacje</h6>
-                    <p>Data utworzenia pliku bazy danych: {% if db_info and db_info.created %}{{db_info.created}}{% else %}Brak{% endif %}</p>
+                    <p>Data utworzenia pliku bazy danych: {% if db_info and db_info.created %}{{db_info.created}}{% else
+                        %}Brak{% endif %}</p>
                 </div>
             </div>
         </div>
